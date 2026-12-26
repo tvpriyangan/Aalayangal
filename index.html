@@ -108,7 +108,7 @@ import { findDuplicates, indexOf, templeId } from "./duplicates.js";
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-$("district").insertAdjacentHTML("beforeend",DIST.map(d=>`<option>${d}</option>`).join(""));
+$("district").insertAdjacentHTML("beforeend",DIST.map(d=>`<option value="${d}">${d}</option>`).join(""));
 const frm=$("frm"),msg=$("msg");
 const show=(el,t,ok)=>{el.textContent=t;el.className="msg "+(ok?"ok":"bad")};
 const hide=el=>{el.className="msg";el.textContent=""};
