@@ -17,11 +17,12 @@ service cloud.firestore {
         && str(d.name, 150) && d.name.size() > 0
         && str(d.village, 100) && d.village.size() > 0
         && str(d.district, 40) && d.district.size() > 0
-        && str(d.collector, 100) && d.collector.size() > 0
+        && str(d.address, 200) && d.address.size() > 0
+        && str(d.photo, 900000) && d.photo.matches('data:image/jpeg;base64,.+')
+        && str(d.collector, 100)
         && str(d.gs, 100) && str(d.priest, 100) && str(d.mobile, 16)
-        && str(d.address, 200) && str(d.map, 400)
+        && str(d.map, 400)
         && str(d.specials, 1500) && str(d.history, 3000)
-        && str(d.photo, 900000)
         && d.createdAt == request.time;
     }
 

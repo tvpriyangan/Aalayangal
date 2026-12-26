@@ -71,8 +71,8 @@
 
     <fieldset>
       <legend>இருப்பிடம்</legend>
-      <div class="f"><label for="address">முகவரி / அடையாளம்</label>
-        <input id="address" name="address" maxlength="200" placeholder="உதா: பிரதான வீதி, சந்தைக்கு அருகில்"></div>
+      <div class="f"><label for="address">முகவரி / அடையாளம் <span class="req">*</span></label>
+        <input id="address" name="address" required maxlength="200" placeholder="உதா: பிரதான வீதி, சந்தைக்கு அருகில்"></div>
       <div class="f"><label for="map">Google Maps இணைப்பு <span class="en">(map link)</span></label>
         <input id="map" name="map" type="url" inputmode="url" maxlength="400" placeholder="https://maps.app.goo.gl/...">
         <div class="hint">Google Maps-இல் கோவிலைத் தேடி "Share" அழுத்தி இணைப்பை ஒட்டுங்கள்.</div></div>
@@ -88,9 +88,9 @@
     </fieldset>
 
     <fieldset>
-      <legend>கோவில் படம்</legend>
+      <legend><span>கோவில் படம் <span class="req">*</span></span></legend>
       <label class="drop" id="drop" for="photo">
-        <input id="photo" type="file" accept="image/*">
+        <input id="photo" type="file" accept="image/*" aria-label="கோவில் படம்" aria-required="true">
         <span class="pick">படம் ஒன்றைத் தெரிவு செய்யுங்கள் (அதிகபட்சம் 1)<br><span class="hint">JPG / PNG — படம் தானாகச் சிறிதாக்கப்படும்</span></span>
         <span class="prev"><img id="prevImg" alt="தெரிவு செய்த படம்"><span><b id="prevName"></b><br><button type="button" class="btn alt sm" id="rmPhoto">படத்தை நீக்கு</button></span></span>
       </label>
@@ -98,9 +98,9 @@
 
     <fieldset>
       <legend>சேகரிப்பவர்</legend>
-      <div class="f"><label for="collector">தகவலைச் சேகரித்தவரின் பெயர் <span class="req">*</span></label>
-        <input id="collector" name="collector" required maxlength="100">
-        <div class="hint">அடுத்த பதிவுக்கும் இந்தப் பெயர் நினைவில் இருக்கும்.</div></div>
+      <div class="f"><label for="collector">தகவலைச் சேகரித்தவரின் பெயர் அல்லது Gmail</label>
+        <input id="collector" name="collector" maxlength="100" autocapitalize="off" placeholder="உதா: பெயர், name@gmail.com">
+        <div class="hint">விருப்பம் மட்டும். இரண்டையும் எழுதலாம். உங்களை அடையாளம் காண ஒவ்வொரு பதிவிலும் ஒரே விவரத்தைப் பயன்படுத்துங்கள்; இது பொதுவில் காட்டப்படாது.</div></div>
     </fieldset>
 
     <div class="msg" id="msg" role="status"></div>
@@ -155,7 +155,7 @@ async function shrink(file){const img=await load(file);
 $("photo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
   if(!f.type.startsWith("image/")){show(msg,"படக் கோப்பு மட்டுமே பதிவேற்றலாம்.",0);return}
   try{photo=await shrink(f)}catch(err){photo="";show(msg,"இந்தப் படத்தைப் பயன்படுத்த முடியவில்லை. வேறு படம் தெரிவு செய்யுங்கள்.",0);return}
-  $("prevImg").src=photo;$("prevName").textContent=f.name+" · "+Math.round(photo.length*.75/1024)+" KB";$("drop").classList.add("has");hide(msg)});
+  $("prevImg").src=photo;$("prevName").textContent=f.name+" · "+Math.round(photo.length*.75/1024)+" KB";$("drop").classList.add("has");$("drop").classList.remove("bad-in");hide(msg)});
 function clearPhoto(){photo="";$("photo").value="";$("drop").classList.remove("has");$("prevImg").removeAttribute("src")}
 $("rmPhoto").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();clearPhoto()});
 
@@ -164,7 +164,8 @@ const telOk=v=>!v||/^(\+?94|0)?[0-9]{9}$/.test(v.replace(/[\s-]/g,""));
 function validate(){let first=null;for(const el of frm.querySelectorAll("[required]")){const bad=!el.value.trim();el.classList.toggle("bad-in",bad);if(bad&&!first)first=el}
   const m=$("mobile"),mb=!telOk(m.value.trim());m.classList.toggle("bad-in",mb);if(mb&&!first)first=m;
   const mp=$("map"),pb=!!(mp.value.trim()&&!/^https:\/\//.test(mp.value.trim()));mp.classList.toggle("bad-in",pb);if(pb&&!first)first=mp;
-  if(first){first.focus();show(msg,first===m?"தொலைபேசி இலக்கம் சரியில்லை (உதா: 0771234567).":first===mp?"Map இணைப்பு https:// என்று தொடங்க வேண்டும்.":"* குறியிட்ட கட்டங்களை நிரப்புங்கள்.",0);return false}return true}
+  $("drop").classList.toggle("bad-in",!photo);if(!photo&&!first)first=$("photo");
+  if(first){first.focus();show(msg,first===m?"தொலைபேசி இலக்கம் சரியில்லை (உதா: 0771234567).":first===mp?"Map இணைப்பு https:// என்று தொடங்க வேண்டும்.":first===$("photo")?"கோவில் படம் ஒன்றைச் சேர்க்க வேண்டும்.":"* குறியிட்ட கட்டங்களை நிரப்புங்கள்.",0);return false}return true}
 
 /* already-registered check: "same" is rejected, "maybe" needs the user's confirmation */
 let notDup=false;

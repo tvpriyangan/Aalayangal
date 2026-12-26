@@ -97,7 +97,7 @@ const fmtD=r=>{const d=dtOf(r);return d?d.toLocaleString("ta-LK",{dateStyle:"med
 function view(){const q=$("q").value.trim().toLowerCase(),d=$("fd").value;
   return rows.filter(r=>(!d||r.district===d)&&(!q||[r.name,r.village,r.priest,r.collector,r.gs,r.specials].join(" ").toLowerCase().includes(q)))}
 function render(){$("cnt").textContent=rows.length;
-  const dists=new Set(rows.map(r=>r.district)),cols=new Set(rows.map(r=>r.collector)),ph=rows.filter(r=>r.photo).length;
+  const dists=new Set(rows.map(r=>r.district)),cols=new Set(rows.map(r=>r.collector).filter(Boolean)),ph=rows.filter(r=>r.photo).length;
   $("stats").innerHTML=`<div><b>${rows.length}</b>கோவில்கள்</div><div><b>${dists.size}</b>மாவட்டங்கள்</div><div><b>${ph}</b>படங்களுடன்</div><div><b>${cols.size}</b>சேகரிப்பவர்கள்</div>`;
   const v=view();
   if(!rows.length){$("list").innerHTML=`<div class="empty">இன்னும் பதிவுகள் இல்லை. <a href="./">முதல் கோவிலைப் பதியுங்கள்</a>.</div>`;return}
@@ -107,7 +107,7 @@ function render(){$("cnt").textContent=rows.length;
     const it=(k,l)=>r[k]?`<dt>${l}</dt><dd>${esc(r[k])}</dd>`:"";
     return `<article class="rec"><div class="ph">${img}</div><div class="bd"><h3>${esc(r.name)}</h3><div class="loc">${esc(r.village)} · ${esc(r.district)}${r.gs?" · GS: "+esc(r.gs):""}</div>
     <dl>${it("priest","ஐயர்")}${r.mobile?`<dt>தொலைபேசி</dt><dd><a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a></dd>`:""}${map}${it("specials","சிறப்புகள்")}${it("history","சிறு வரலாறு")}</dl></div>
-    <div class="ft"><span>சேகரித்தவர்: <b>${esc(r.collector)}</b><br>${esc(fmtD(r))}</span>
+    <div class="ft"><span>சேகரித்தவர்: <b>${esc(r.collector||"—")}</b><br>${esc(fmtD(r))}</span>
     <span><button class="btn alt sm" data-del="${esc(r.id)}">நீக்கு</button><span class="conf" data-c="${esc(r.id)}"><button class="btn sm" data-yes="${esc(r.id)}">உறுதி</button><button class="btn alt sm" data-no="${esc(r.id)}">வேண்டாம்</button></span></span></div></article>`}).join("")}
 $("q").addEventListener("input",render);$("fd").addEventListener("change",render);
 $("list").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
