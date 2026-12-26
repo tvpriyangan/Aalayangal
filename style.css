@@ -1,7 +1,7 @@
 /*
 VOICE: devotional but practical — a temple register a volunteer fills on a phone.
-IDEA: the kovil's own notice board: kumkum-red header band, saffron trims, a gopuram silhouette.
-PICTURE: the form itself, one calm column, under a small gopuram band.
+IDEA: the kovil's own notice board: painted banner image, kumkum-red band, saffron trims.
+PICTURE: the form itself, one calm column, under the banner.
 COLOUR and TYPE: kumkum maroon, saffron, white; Catamaran titles, Hind Madurai body (both Tamil).
 LAYOUT: band header, tabs (form / records), single 640px column; records as stacked cards.
 */
@@ -15,11 +15,7 @@ LAYOUT: band header, tabs (form / records), single 640px column; records as stac
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hind Madurai","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Catamaran,"Hind Madurai",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 header{background:var(--red);color:#fff;position:relative;overflow:hidden}
-.hin{max-width:1240px;margin:0 auto;padding:26px max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
-.brand small{display:block;color:#ffd79c;font-weight:600;font-size:15px}
-.brand h1{font-size:clamp(30px,5vw,44px);font-weight:800;margin:4px 0 6px}
-.brand p{margin:0 0 18px;color:#f6d9d2;max-width:56ch}
-.gop{width:clamp(110px,20vw,190px);height:auto;display:block}
+.banner{max-width:1240px;margin:0 auto}.banner img{display:block;width:100%;height:auto}
 .trim{height:10px;background:repeating-linear-gradient(90deg,var(--saf) 0 18px,#ffcf7a 18px 22px)}
 nav{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);flex-wrap:wrap}
 nav a{color:#ffe3c2;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
@@ -79,5 +75,5 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 a{color:var(--red2)}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 [hidden]{display:none!important}
-@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.gop{width:92px}.brand p{font-size:15px}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.rec{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
