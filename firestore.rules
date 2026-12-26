@@ -6,7 +6,7 @@ service cloud.firestore {
       // firebase-config.js-la irukkira ADMIN_EMAILS-um ithuvum onnaa irukkanum
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ceylonaalayangal@gmail.com'];
+        && request.auth.token.email in ['ceylonaalayangal@gmail.com', 'tvpriyangan@gmail.com'];
     }
 
     function str(f, max) { return f is string && f.size() <= max; }
@@ -25,18 +25,26 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
+    // index ellaarukkum theriyum: intha 5 fields mattum, admin-um vera ethuvum poda mudiyaathu
+    function validIndex(i) {
+      return i.keys().hasOnly(['name','village','district','gs','map'])
+        && str(i.name, 150) && str(i.village, 100) && str(i.district, 40)
+        && str(i.gs, 100) && str(i.map, 400);
+    }
+
     // public index = temple-oda peyar + idam mattum; temple record-oda sariyaa porunthanum
     function indexMatches(i, t) {
-      return i.keys().hasOnly(['name','village','district','gs','map'])
+      return validIndex(i)
         && i.name == t.name && i.village == t.village && i.district == t.district
         && i.gs == t.gs && i.map == t.map;
     }
 
     match /temple_index/{id} {
       allow read: if true;                                    // "already registered" check-kku
-      allow create: if isAdmin()
+      allow create: if (isAdmin() && validIndex(request.resource.data))
         || indexMatches(request.resource.data, getAfter(/databases/$(database)/documents/temples/$(id)).data);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() && validIndex(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /temples/{id} {

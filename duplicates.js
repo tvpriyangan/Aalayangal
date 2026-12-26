@@ -12,7 +12,7 @@ function latin(s){let o="";const c=[...s.normalize("NFC").toLowerCase().replace(
   return o.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 
 function sound(w){return latin(w).replace(/[^a-z0-9]/g,"")
-  .replace(/zh/g,"l").replace(/ch|sh/g,"s").replace(/ph|bh/g,"p").replace(/h/g,"")
+  .replace(/zh/g,"l").replace(/tch/g,"ch").replace(/ch|sh/g,"s").replace(/ph|bh/g,"p").replace(/h/g,"")
   .replace(/ee/g,"i").replace(/oo|ou|au/g,"u").replace(/a[iy](?=y|[^aeiou]|$)/g,"a")
   .replace(/x/g,"ks").replace(/[gcq]/g,"k").replace(/[jz]/g,"s").replace(/d/g,"t").replace(/[bf]/g,"p").replace(/w/g,"v")
   .replace(/e/g,"i").replace(/o/g,"u").replace(/i(?=[au])/g,"iy").replace(/(.)\1+/g,"$1")}

@@ -9,4 +9,4 @@ export const firebaseConfig = {
 };
 
 // Admin page-ai paakka anumathi ulla Gmail (firestore.rules-ilum athe)
-export const ADMIN_EMAILS = ["ceylonaalayangal@gmail.com"];
+export const ADMIN_EMAILS = ["ceylonaalayangal@gmail.com", "tvpriyangan@gmail.com"];
