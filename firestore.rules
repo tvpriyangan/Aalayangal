@@ -3,10 +3,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      // your-email@gmail.com-ai ungada Gmail-aa maathunga (firebase-config.js-ilum athe)
+      // firebase-config.js-la irukkira ADMIN_EMAILS-um ithuvum onnaa irukkanum
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['your-email@gmail.com'];
+        && request.auth.token.email in ['ceylonaalayangal@gmail.com'];
     }
 
     function str(f, max) { return f is string && f.size() <= max; }
@@ -25,8 +25,23 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
+    // public index = temple-oda peyar + idam mattum; temple record-oda sariyaa porunthanum
+    function indexMatches(i, t) {
+      return i.keys().hasOnly(['name','village','district','gs','map'])
+        && i.name == t.name && i.village == t.village && i.district == t.district
+        && i.gs == t.gs && i.map == t.map;
+    }
+
+    match /temple_index/{id} {
+      allow read: if true;                                    // "already registered" check-kku
+      allow create: if isAdmin()
+        || indexMatches(request.resource.data, getAfter(/databases/$(database)/documents/temples/$(id)).data);
+      allow update, delete: if isAdmin();
+    }
+
     match /temples/{id} {
-      allow create: if validTemple(request.resource.data);   // yaar vendumaanaalum puthu pathivu seyyalaam
+      allow create: if validTemple(request.resource.data)
+        && indexMatches(getAfter(/databases/$(database)/documents/temple_index/$(id)).data, request.resource.data);   // yaar vendumaanaalum puthu pathivu seyyalaam
       allow read, update, delete: if isAdmin();               // paakka / neekka: admin mattum
     }
   }

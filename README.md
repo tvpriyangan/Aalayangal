@@ -8,6 +8,7 @@ Intha form-a yaar vendumaanaalum login illaama fill pannalaam. Data Firebase Fir
 | `admin.html` | Ungalukku mattum: ellaa entries, search, district filter, delete, CSV download |
 | `firebase-config.js` | Ungada Firebase keys inga podanum |
 | `firestore.rules` | Database security rules |
+| `duplicates.js` | Ore kovil irandu murai pathiyaama thadukkum check (Tamil / English spelling vithiyaasam ullathaiyum pidikkum) |
 | `style.css`, `districts.js` | Design, 25 maavattangal |
 
 ## 1. Firebase project create pannunga (5 nimisham)
@@ -18,9 +19,11 @@ Intha form-a yaar vendumaanaalum login illaama fill pannalaam. Data Firebase Fir
 5. Athe `firebase-config.js`-la `ADMIN_EMAILS`-kku ungada Gmail-a podunga.
 
 ## 2. Security rules podunga
-**Firestore → Rules** tab-la `firestore.rules` file-la irukkira content-a muzhusaa paste pannunga. Athula `your-email@gmail.com`-a ungada Gmail-aa maathi **Publish** pannunga.
+**Firestore → Rules** tab-la `firestore.rules` file-la irukkira content-a muzhusaa paste pannunga. Athula irukkira admin Gmail ungadathaa endu paathu **Publish** pannunga.
 - Ellaarum *puthu pathivu* mattum seyyalaam (fields-oda size check pannum).
 - Data-va **paakka, maatha, neekka ungalaala mattum thaan mudiyum.** Athaala mobile numbers public-aa veliya theriyaathu.
+- `temple_index`-la kovil peyar, ooru, maavattam, GS, map link mattum public-aa irukkum. "Already registered" check ithai thaan paakkum.
+- Rules maathina piragu oru murai `admin.html`-la login pannunga. Pazhaiya entries appo thaan check-la serum.
 
 ## 3. GitHub Pages-la podunga
 1. GitHub-la `aalayangal` endu oru puthu **public** repo create pannunga.

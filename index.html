@@ -104,6 +104,12 @@
     </fieldset>
 
     <div class="msg" id="msg" role="status"></div>
+    <div class="dup" id="dup" role="alert" tabindex="-1" hidden>
+      <b id="dupT"></b>
+      <ul id="dupL"></ul>
+      <p id="dupN"></p>
+      <button class="btn alt sm" id="dupGo" type="button">இது வேறு கோவில் — பதிவு செய்</button>
+    </div>
     <div class="acts">
       <button class="btn" id="submit" type="submit">பதிவு செய்</button>
       <button class="btn alt" id="clear" type="button">படிவத்தை அழி</button>
@@ -114,9 +120,10 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, query, where, getDocsFromServer, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { DIST } from "./districts.js";
+import { findDuplicates, indexOf, templeId } from "./duplicates.js";
 
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -159,18 +166,38 @@ function validate(){let first=null;for(const el of frm.querySelectorAll("[requir
   const mp=$("map"),pb=!!(mp.value.trim()&&!/^https:\/\//.test(mp.value.trim()));mp.classList.toggle("bad-in",pb);if(pb&&!first)first=mp;
   if(first){first.focus();show(msg,first===m?"தொலைபேசி இலக்கம் சரியில்லை (உதா: 0771234567).":first===mp?"Map இணைப்பு https:// என்று தொடங்க வேண்டும்.":"* குறியிட்ட கட்டங்களை நிரப்புங்கள்.",0);return false}return true}
 
+/* already-registered check: "same" is rejected, "maybe" needs the user's confirmation */
+let notDup=false;
+const hideDup=()=>{$("dup").hidden=true};
+function showDup(list,sure){
+  $("dupT").textContent=sure?"இந்தக் கோவில் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது.":"இதே போன்ற கோவில் ஏற்கனவே பதிவில் உள்ளது. இதுவா உங்கள் கோவில்?";
+  $("dupL").replaceChildren(...list.slice(0,5).map(t=>{const li=document.createElement("li");li.textContent=[t.name,t.village,t.district,t.gs&&"GS: "+t.gs].filter(Boolean).join(" · ");return li}));
+  $("dupN").textContent=sure?"மீண்டும் பதிய முடியாது. இது வேறு கோவில் என்றால், முழுப் பெயரையும் GS பிரிவையும் சேர்த்து முயலுங்கள்.":"அதே கோவில் என்றால் மீண்டும் பதிய வேண்டாம்.";
+  $("dupGo").hidden=sure;$("dup").hidden=false;$("dup").focus()}
+const registered=async district=>(await getDocsFromServer(query(collection(db,"temple_index"),where("district","==",district)))).docs.map(d=>d.data());
+frm.addEventListener("input",()=>{notDup=false;hideDup()});
+$("dupGo").addEventListener("click",()=>{notDup=true;frm.requestSubmit()});
+
 let busy=false;
-frm.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;hide(msg);if(!validate())return;
+frm.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;hide(msg);hideDup();if(!validate())return;
   if(!db){show(msg,"Firebase அமைக்கப்படவில்லை — firebase-config.js-ஐ நிரப்புங்கள்.",0);return}
   const b=$("submit");busy=true;b.disabled=true;b.textContent="சேமிக்கிறது…";
   try{const rec={};for(const el of frm.elements)if(el.name)rec[el.name]=el.value.trim();
     rec.mobile=rec.mobile.replace(/[\s-]/g,"");rec.photo=photo;rec.createdAt=serverTimestamp();
-    await addDoc(collection(db,"temples"),rec);
-    store.set(WHO,rec.collector);const who=rec.collector;frm.reset();clearPhoto();$("collector").value=who;store.set(DRAFT,"{}");$("histN").textContent=0;
+    const found=findDuplicates(rec,await registered(rec.district));
+    if(found.same.length){showDup(found.same,true);return}
+    if(found.maybe.length&&!notDup){showDup(found.maybe,false);return}
+    const id=await templeId(rec),w=writeBatch(db);
+    w.set(doc(db,"temples",id),rec);w.set(doc(db,"temple_index",id),indexOf(rec));
+    try{await w.commit()}catch(err){
+      // refused: someone may have saved the same temple a moment ago
+      if(err.code==="permission-denied"){const now=findDuplicates(rec,await registered(rec.district)).same;if(now.length){showDup(now,true);return}}
+      throw err}
+    notDup=false;store.set(WHO,rec.collector);const who=rec.collector;frm.reset();clearPhoto();$("collector").value=who;store.set(DRAFT,"{}");$("histN").textContent=0;
     show(msg,"✓ "+rec.name+" வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. நன்றி! அடுத்த கோவிலைப் பதியலாம்.",1);scrollTo({top:0,behavior:"smooth"});
   }catch(err){show(msg,err&&err.code==="permission-denied"?"பதிவு ஏற்கப்படவில்லை — விவரங்களைச் சரிபார்த்து மீண்டும் முயலுங்கள்.":"சேமிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.",0)}
   finally{busy=false;b.disabled=false;b.textContent="பதிவு செய்"}});
-$("clear").addEventListener("click",()=>{const who=$("collector").value;frm.reset();clearPhoto();$("collector").value=who;store.set(DRAFT,"{}");hide(msg);frm.querySelectorAll(".bad-in").forEach(x=>x.classList.remove("bad-in"))});
+$("clear").addEventListener("click",()=>{const who=$("collector").value;frm.reset();clearPhoto();$("collector").value=who;store.set(DRAFT,"{}");hide(msg);hideDup();notDup=false;frm.querySelectorAll(".bad-in").forEach(x=>x.classList.remove("bad-in"))});
 </script>
 </body>
 </html>

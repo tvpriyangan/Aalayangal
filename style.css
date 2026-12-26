@@ -54,6 +54,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .msg{padding:12px 14px;border-radius:10px;margin:14px 0;display:none}
 .msg.ok{display:block;background:light-dark(#e7f5ec,#12301f);color:var(--ok)}
 .msg.bad{display:block;background:light-dark(#fdecea,#3a1513);color:var(--err)}
+.dup{padding:14px 16px;border-radius:10px;margin:14px 0;background:light-dark(#fff3dc,#33230c);border:1.5px solid var(--saf)}
+.dup ul{margin:8px 0;padding-inline-start:20px;overflow-wrap:anywhere}.dup p{margin:0 0 10px}.dup p:last-of-type:has(+[hidden]){margin:0}
 .bad-in{border-color:var(--err)!important}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .tools input,.tools select{flex:1 1 200px;width:auto}

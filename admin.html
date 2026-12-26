@@ -63,10 +63,11 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, getDocsFromServer, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./firebase-config.js";
 import { DIST } from "./districts.js";
+import { indexOf } from "./duplicates.js";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -74,7 +75,13 @@ const show=(el,t,ok)=>{el.textContent=t;el.className="msg "+(ok?"ok":"bad")};
 $("fd").insertAdjacentHTML("beforeend",DIST.map(d=>`<option>${d}</option>`).join(""));
 if(firebaseConfig.apiKey.startsWith("PASTE")){show($("gmsg"),"Firebase அமைக்கப்படவில்லை — firebase-config.js-ஐ நிரப்புங்கள்.",0);throw 0}
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
-let rows=[],unsub=null;
+let rows=[],unsub=null,synced=false;
+
+/* once per login: add entries saved before the duplicate check existed to the public index */
+async function syncIndex(){if(synced)return;synced=true;
+  try{const have=new Set((await getDocsFromServer(collection(db,"temple_index"))).docs.map(d=>d.id)),miss=rows.filter(r=>!have.has(r.id));
+    for(let i=0;i<miss.length;i+=400){const w=writeBatch(db);for(const r of miss.slice(i,i+400))w.set(doc(db,"temple_index",r.id),indexOf(r));await w.commit()}
+  }catch(e){synced=false;show($("rmsg"),"பழைய பதிவுகளை இரட்டைப் பதிவுச் சோதனையில் சேர்க்க முடியவில்லை — புதிய firestore.rules Publish செய்யப்பட்டதா எனப் பாருங்கள்.",0)}}
 
 $("login").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>show($("gmsg"),"உள்நுழைய முடியவில்லை.",0));
 $("logout").onclick=()=>signOut(auth);
@@ -82,7 +89,7 @@ onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}
   const ok=u&&ADMIN_EMAILS.includes(u.email);$("gate").hidden=!!ok;$("vRec").hidden=!ok;
   if(u&&!ok)show($("gmsg"),u.email+" — இந்தக் கணக்குக்கு அனுமதி இல்லை.",0);
   if(!ok)return;$("who").textContent=u.email;
-  unsub=onSnapshot(query(collection(db,"temples"),orderBy("createdAt","desc")),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));render()},
+  unsub=onSnapshot(query(collection(db,"temples"),orderBy("createdAt","desc")),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));render();if(!s.metadata.fromCache)syncIndex()},
     e=>show($("rmsg"),"தரவுகளைப் படிக்க முடியவில்லை — firestore.rules-இல் உங்கள் Gmail சரியா எனப் பாருங்கள்.",0))});
 
 const dtOf=r=>r.createdAt&&r.createdAt.toDate?r.createdAt.toDate():null;
@@ -107,7 +114,7 @@ $("list").addEventListener("click",async e=>{const t=e.target.closest("button");
   const c=id=>[...document.querySelectorAll("[data-c]")].find(x=>x.dataset.c===id),dl=id=>[...document.querySelectorAll("[data-del]")].find(x=>x.dataset.del===id);
   if(t.dataset.del){t.hidden=true;c(t.dataset.del).classList.add("on")}
   else if(t.dataset.no){c(t.dataset.no).classList.remove("on");dl(t.dataset.no).hidden=false}
-  else if(t.dataset.yes){t.disabled=true;try{await deleteDoc(doc(db,"temples",t.dataset.yes))}catch(x){show($("rmsg"),"நீக்க முடியவில்லை.",0);t.disabled=false}}});
+  else if(t.dataset.yes){t.disabled=true;try{const w=writeBatch(db);w.delete(doc(db,"temples",t.dataset.yes));w.delete(doc(db,"temple_index",t.dataset.yes));await w.commit()}catch(x){show($("rmsg"),"நீக்க முடியவில்லை.",0);t.disabled=false}}});
 
 /* CSV (photos not included — too large for a spreadsheet) */
 const FIELDS=[["name","கோவில்"],["village","கிராமம்"],["district","மாவட்டம்"],["gs","GS பிரிவு"],["priest","ஐயர்"],["mobile","தொலைபேசி"],["address","முகவரி"],["map","Map இணைப்பு"],["specials","சிறப்புகள்"],["history","வரலாறு"],["collector","சேகரித்தவர்"],["created","பதிவு நேரம்"],["hasPhoto","படம் உள்ளதா"]];
