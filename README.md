@@ -29,12 +29,12 @@ Intha form-a yaar vendumaanaalum login illaama fill pannalaam. Data Firebase Fir
 1. GitHub-la `aalayangal` endu oru puthu **public** repo create pannunga.
 2. Intha folder-la irukkira ellaa files-aiyum upload pannunga (`README.md` venumnaa vidalaam).
 3. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**.
-4. 1–2 nimishathula link ready aagidum: **https://tvpriyangan.github.io/aalayangal/**
+4. 1–2 nimishathula link ready aagidum: **https://tvpriyangan.github.io/Aalayangal/**
 5. Firebase **Authentication → Settings → Authorized domains**-la `tvpriyangan.github.io`-a add pannunga. Illaati admin login vela seyyaathu.
 
 ## 4. Test pannunga
 - Form link-a phone-la thirandu oru test entry podunga.
-- `https://tvpriyangan.github.io/aalayangal/admin.html`-la Google login pannunga. Entry anga theriyanum.
+- `https://tvpriyangan.github.io/Aalayangal/admin.html`-la Google login pannunga. Entry anga theriyanum.
 
 ## Kurippu
 - Photo client side-laye ~650 KB-kku keezha chinnathaakkappadum. Free plan 1 GB storage tharum, athaala sumaar 1,500+ photos-oda entries save pannalaam.
