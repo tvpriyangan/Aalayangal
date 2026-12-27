@@ -15,7 +15,7 @@ LAYOUT: band header, tabs (form / records), single 640px column; records as stac
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hind Madurai","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Catamaran,"Hind Madurai",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 header{background:var(--red);color:#fff;position:relative;overflow:hidden}
-.banner{max-width:1240px;margin:0 auto}.banner img{display:block;width:100%;height:auto}
+.banner img{display:block;width:100%;height:auto}
 .trim{height:10px;background:repeating-linear-gradient(90deg,var(--saf) 0 18px,#ffcf7a 18px 22px)}
 nav{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);flex-wrap:wrap}
 nav a{color:#ffe3c2;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
@@ -52,7 +52,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .msg.bad{display:block;background:light-dark(#fdecea,#3a1513);color:var(--err)}
 .dup{padding:14px 16px;border-radius:10px;margin:14px 0;background:light-dark(#fff3dc,#33230c);border:1.5px solid var(--saf)}
 .dup ul{margin:8px 0;padding-inline-start:20px;overflow-wrap:anywhere}.dup p{margin:0 0 10px}.dup p:last-of-type:has(+[hidden]){margin:0}
-.foot{position:relative;max-width:1240px;margin:0 auto}.foot img{display:block;width:100%;height:auto}
+.foot{position:relative}.foot img{display:block;width:100%;height:auto}
 .foot a{position:absolute;left:21%;width:58%;top:80%;height:20%}   /* over the email strip in the picture */
 .bad-in{border-color:var(--err)!important}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
