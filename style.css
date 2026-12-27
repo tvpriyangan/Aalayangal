@@ -52,8 +52,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .msg.bad{display:block;background:light-dark(#fdecea,#3a1513);color:var(--err)}
 .dup{padding:14px 16px;border-radius:10px;margin:14px 0;background:light-dark(#fff3dc,#33230c);border:1.5px solid var(--saf)}
 .dup ul{margin:8px 0;padding-inline-start:20px;overflow-wrap:anywhere}.dup p{margin:0 0 10px}.dup p:last-of-type:has(+[hidden]){margin:0}
-.about{margin-top:36px;padding:16px 18px;border:1.5px solid var(--line);border-top:4px solid var(--saf);border-radius:12px;background:var(--panel);font-size:15px;overflow-wrap:anywhere}
-.about h2{font-size:19px;color:var(--red2);margin-bottom:8px}.about p{margin:0 0 10px}.about p:last-child{margin:0}.about .say{font-weight:600;color:var(--red2)}
+.foot{position:relative;max-width:1240px;margin:0 auto}.foot img{display:block;width:100%;height:auto}
+.foot a{position:absolute;left:21%;width:58%;top:80%;height:20%}   /* over the email strip in the picture */
 .bad-in{border-color:var(--err)!important}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .tools input,.tools select{flex:1 1 200px;width:auto}
