@@ -10,18 +10,29 @@ service cloud.firestore {
     }
 
     function str(f, max) { return f is string && f.size() <= max; }
+    function filled(f, max) { return str(f, max) && f.trim().size() > 0; }   // verum spaces pothaathu
+
+    // districts.js-la irukkira athe 25 maavattangal
+    function validDistrict(d) {
+      return d in [
+        'யாழ்ப்பாணம்', 'கிளிநொச்சி', 'முல்லைத்தீவு', 'வவுனியா', 'மன்னார்',
+        'திருகோணமலை', 'மட்டக்களப்பு', 'அம்பாறை', 'கொழும்பு', 'கம்பஹா',
+        'களுத்துறை', 'கண்டி', 'மாத்தளை', 'நுவரெலியா', 'காலி',
+        'மாத்தறை', 'அம்பாந்தோட்டை', 'குருநாகல்', 'புத்தளம்', 'அனுராதபுரம்',
+        'பொலன்னறுவை', 'பதுளை', 'மொணராகலை', 'இரத்தினபுரி', 'கேகாலை'
+      ];
+    }
 
     function validTemple(d) {
       return d.keys().hasOnly(['name','village','district','gs','priest','mobile','address','map',
                                'specials','history','collector','photo','createdAt'])
-        && str(d.name, 150) && d.name.size() > 0
-        && str(d.village, 100) && d.village.size() > 0
-        && str(d.district, 40) && d.district.size() > 0
-        && str(d.address, 200) && d.address.size() > 0
-        && str(d.photo, 900000) && d.photo.matches('data:image/jpeg;base64,.+')
+        && filled(d.name, 150) && filled(d.village, 100) && filled(d.address, 200)
+        && validDistrict(d.district)
+        && str(d.photo, 900000) && d.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}')
         && str(d.collector, 100)
-        && str(d.gs, 100) && str(d.priest, 100) && str(d.mobile, 16)
-        && str(d.map, 400)
+        && str(d.gs, 100) && str(d.priest, 100)
+        && str(d.mobile, 16) && (d.mobile == '' || d.mobile.matches('([+]?94|0)?[0-9]{9}'))
+        && str(d.map, 400) && (d.map == '' || d.map.matches('https://[^ \\t\\r\\n"<>]+'))
         && str(d.specials, 1500) && str(d.history, 3000)
         && d.createdAt == request.time;
     }

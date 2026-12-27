@@ -93,7 +93,7 @@ $("list").addEventListener("click",async e=>{const t=e.target.closest("button");
 
 /* CSV (photos not included — too large for a spreadsheet) */
 const FIELDS=[["name","கோவில்"],["village","கிராமம்"],["district","மாவட்டம்"],["gs","GS பிரிவு"],["priest","ஐயர்"],["mobile","தொலைபேசி"],["address","முகவரி"],["map","Map இணைப்பு"],["specials","சிறப்புகள்"],["history","வரலாறு"],["collector","சேகரித்தவர்"],["created","பதிவு நேரம்"],["hasPhoto","படம் உள்ளதா"]];
-$("csv").onclick=()=>{const cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+$("csv").onclick=()=>{const cell=v=>{let s=String(v??"");if(/^\s*[=+\-@＝＋－＠]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const out="﻿"+[FIELDS.map(f=>f[1]).join(","),...view().map(r=>{const x={...r,created:dtOf(r)?dtOf(r).toISOString():"",hasPhoto:r.photo?"ஆம்":"இல்லை"};return FIELDS.map(([k])=>cell(x[k])).join(",")})].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/csv;charset=utf-8"}));a.download="aalayangal-temples-"+new Date().toISOString().slice(0,10)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 </script>
